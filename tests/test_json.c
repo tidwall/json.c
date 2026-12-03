@@ -486,6 +486,17 @@ void test_json_string(void) {
     assert(json_string_compare(json, "0") == 1);
     assert(json_string_compare(json, "2") == -1);
 
+    // The key must never be read past the given length.
+    json = json_parse("\"a\\n\"");
+    char *kbuf = malloc(1);
+    kbuf[0] = 'a';
+    assert(json_string_comparen(json, kbuf, 1) == 1);
+    free(kbuf);
+    assert(json_string_comparen(json, "a\nb", 2) == 0);
+    assert(json_string_comparen(json, "a\nb", 3) == -1);
+    json = json_parse("\"a\\u0000b\"");
+    assert(json_string_comparen(json, "a\0b", 3) == 0);
+
     char *src = "{\"utf8\":\"Example emoji, KO: \\ud83d\\udd13, "
         "\\ud83c\\udfc3 OK: \\u2764\\ufe0f \"}";
     json = json_next(json_first(json_parse(src)));

@@ -687,19 +687,21 @@ int json_string_comparen(struct json json, const char *str, size_t slen) {
         return strcmpn((char*)raw, rlen, str, slen);
     }
     int cmp = 0;
-    uint8_t *sp = (uint8_t*)(str ? str : "");
+    const uint8_t *sp = (const uint8_t*)str;
+    if (!sp) slen = 0;
+    size_t si = 0;
     for_each_utf8(raw, rlen, {
-        if (!*sp || ch > *sp) {
+        if (si == slen || ch > sp[si]) {
             cmp = 1;
             goto done;
-        } else if (ch < *sp) {
+        } else if (ch < sp[si]) {
             cmp = -1;
             goto done;
         }
-        sp++;
+        si++;
     });
 done:
-    if (cmp == 0 && *sp) cmp = -1;
+    if (cmp == 0 && si < slen) cmp = -1;
     return cmp;
 }
 
